@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz Empik Premium – dopasowanie korzyści</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #4f6bed;
+      --accent: #1f6feb;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,.04);
+    }
+    h1 {
+      font-size: 1.6rem;
+      margin: 0 0 12px;
+    }
+    p.lead { color: var(--muted); margin-top: 0; }
+
+    .step {
+      display: none;
+    }
+    .step.active {
+      display: block;
+    }
+
+    .question {
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 600px) {
+      .options { grid-template-columns: 1fr 1fr; }
+    }
+
+    .option {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform .1s ease, background .2s ease;
+    }
+    .option:hover { background: #eef3ff; }
+    .option.selected {
+      background: #e9f0ff;
+      border-color: #c3d2ff;
+      box-shadow: 0 0 0 3px rgba(79,107,237,.15);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform .1s ease;
+    }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+    .btn.secondary {
+      background: #e5e7eb;
+      color: #1f2937;
+    }
+
+    .result {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+    .result.active { display: block; }
+
+    .benefit {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #f6faff;
+      border: 1px solid #e0e9ff;
+      padding: 14px;
+      border-radius: 12px;
+      margin-top: 6px;
+    }
+    .benefit .emoji {
+      font-size: 28px;
+    }
+    .benefit .title {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .benefit .desc {
+      font-size: .95rem;
+      color: var(--muted);
+    }
+
+    .hidden { display: none; }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="quizCard">
+      <h1>Jakie korzyści Empik Premium będą dla Ciebie najkorzystniejsze?</h1>
+      <p class="lead">Odpowiedz na kilka pytań, a po quizie zobaczysz dopasowaną korzyść. Możesz łatwo wysłać ten link do pracowników w Teams.</p>
+
+      <!-- Pytania (4 pytania) -->
+      <div class="step active" data-step="0" id="step0">
+        <div class="question">Jesteś osobą spontaniczną i lubisz działać pod wpływem chwili?</div>
+        <div class="options" id="opts0"></div>
+      </div>
+
+      <div class="step" data-step="1" id="step1">
+        <div class="question">Które wartości cenisz najbardziej?</div>
+        <div class="options" id="opts1"></div>
+      </div>
+
+      <div class="step" data-step="2" id="step2">
+        <div class="question">Jakie treści najbardziej Ci odpowiadają?</div>
+        <div class="options" id="opts2"></div>
+      </div>
+
+      <div class="step" data-step="3" id="step3">
+        <div class="question">Która korzyść Cię obecnie najbardziej interesuje?</div>
+        <div class="options" id="opts3"></div>
+      </div>
+
+      <div class="actions" style="margin-top:18px;">
+        <button class="btn secondary" id="backBtn" disabled>Wstecz</button>
+        <button class="btn" id="nextBtn">Dalej</button>
+      </div>
+    </div>
+
+    <div class="card result" id="resultCard" aria-live="polite">
+      <div class="benefit" id="resultBadge" aria-label="Wybrana korzyść">
+        <span class="emoji" id="resultEmoji">📚</span>
+        <span class="title" id="resultTitle">Korzyść Empik Premium</span>
+      </div>
+      <p id="resultDesc" style="margin-top:12px;">Opis korzyści</p>
+      <div style="margin-top:14px;">
+        <button class="btn" id="againBtn">Powtórz quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Definicja korzyści (4 możliwości)
+    const benefits = [
+      { id: 'zniżki', title: 'Zniżki na książki', emoji: '📚', desc: 'Atrakcyjne zniżki na książki i materiały Empik.' },
+      { id: 'spokój',  title: 'Spokój i harmonia', emoji: '🧘', desc: 'Kontekst relaksacyjny i treści wspierające balans.' },
+      { id: 'rozwój',  title: 'Czas dla siebie i rozwój', emoji: '🌱', desc: 'Kursy, materiały rozwojowe i narzędzia do samorozwoju.' },
+      { id: 'nowosci',  title: 'Szybki dostęp do nowości', emoji: '⚡', desc: 'Wczesny dostęp do nowości Empik Premium.' }
+    ];
+
+    // Pytania i opcje (scores przy każdym wyborze)
+    const questions = [
+      {
+        text: "Jesteś osobą spontaniczną i lubisz działać pod wpływem chwili?",
+        options: [
+          { text: "Tak, lubię spontaniczne decyzje", scores: { zniżki: 1, nowosci: 1, spokój: 0, rozwój: 0 } },
+          { text: "Lubię mieć plan i zaplanować każdą minutę", scores: { spokój: 2, rozwój: 1, zniżki: 0, nowosci: 0 } },
+          { text: "Łączę spontaniczność i planowanie", scores: { rozwój: 1, zniżki: 1, nowosci: 0, spokój: 0 } }
+        ]
+      },
+      {
+        text: "Które wartości cenisz najbardziej?",
+        options: [
+          { text: "Czas dla siebie i rozwój", scores: { rozwój: 2, spokój: 1, zniżki: 0, nowosci: 0 } },
+          { text: "Oszczędności i zniżki", scores: { zniżki: 2, rozwój: 0, spokój: 0, nowosci: 0 } },
+          { text: "Szybki dostęp do nowości i inspiracji", scores: { nowosci: 2, zniżki: 0, rozwój: 0, spokój: 0 } }
+        ]
+      },
+      {
+        text: "Jakie treści najbardziej Ci odpowiadają?",
+        options: [
+          { text: "Książki i literatura", scores: { zniżki: 1, nowosci: 0, rozwój: 0, spokój: 0 } },
+          { text: "Kursy i materiały rozwojowe", scores: { rozwój: 2, zniżki: 0, nowosci: 0, spokój: 0 } },
+          { text: "Relaks i inspiracja", scores: { spokój: 2, zniżki: 0, rozwój: 0, nowosci: 0 } }
+        ]
+      },
+      {
+        text: "Która korzyść Cię obecnie najbardziej interesuje?",
+        options: [
+          { text: "Zniżki na książki i materiały", scores: { zniżki: 2, rozwój: 0, spokój: 0, nowosci: 0 } },
+          { text: "Czas dla siebie i rozwój", scores: { rozwój: 2, spokój: 0, zniżki: 0, nowosci: 0 } },
+          { text: "Szybki dostęp do nowości Empik Premium", scores: { nowosci: 2, zniżki: 0, rozwój: 0, spokój: 0 } },
+          { text: "Spokój i harmonia", scores: { spokój: 2, zniżki: 0, rozwój: 0, nowosci: 0 } }
+        ]
+      }
+    ];
+
+    // Stan quizu
+    let currentStep = 0;
+    const totalSteps = questions.length;
+    const answers = new Array(totalSteps).fill(null);
+
+    // Elementy DOM
+    const stepEls = [
+      document.getElementById('step0'),
+      document.getElementById('step1'),
+      document.getElementById('step2'),
+      document.getElementById('step3')
+    ];
+    const optsEls = [
+      document.getElementById('opts0'),
+      document.getElementById('opts1'),
+      document.getElementById('opts2'),
+      document.getElementById('opts3')
+    ];
+    const nextBtn = document.getElementById('nextBtn');
+    const backBtn = document.getElementById('backBtn');
+    const resultCard = document.getElementById('resultCard');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultDesc = document.getElementById('resultDesc');
+    const resultEmoji = document.getElementById('resultEmoji');
+    const againBtn = document.getElementById('againBtn');
+    const resultBadge = document.getElementById('resultBadge');
+
+    // Init (również generuje opcje)
+    function renderQuestion(step) {
+      // Pokaż właściwy krok
+      stepEls.forEach((el, idx) => {
+        el.classList.toggle('active', idx === step);
+      });
+
+      // Przycisk wstecz
+      backBtn.disabled = step === 0;
+      // Zmień etykietę Next-Jeśli to ostatnie pytanie, tekst zmień na "Zakończ"
+      if (step === totalSteps - 1) {
+        nextBtn.textContent = 'Zakończ';
+      } else {
+        nextBtn.textContent = 'Dalej';
+      }
+
+      // Jeśli użytkownik nie wybrał odpowiedzi dla tego kroku, wyłącz Next
+      nextBtn.disabled = (answers[step] === null);
+    }
+
+    // Generowanie opcji dla danego kroku
+    questions.forEach((q, idx) => {
+      const container = optsEls[idx];
+      container.innerHTML = ''; // wyczyść
+      q.options.forEach((opt, oidx) => {
+        const btn = document.createElement('div');
+        btn.className = 'option';
+        btn.textContent = opt.text;
+        btn.addEventListener('click', () => {
+          // zaznaczenie
+          answers[idx] = opt;
+          // podświetl wybrane
+          Array.from(container.children).forEach(child => child.classList.remove('selected'));
+          btn.classList.add('selected');
+          // odblokuj Next
+          renderQuestion(currentStep);
+        });
+        container.appendChild(btn);
+      });
+    });
+
+    // Obsługa przycisków
+    nextBtn.addEventListener('click', () => {
+      // Zabezpieczenie: jeśli nie wybrano odpowiedzi, nic nie rób
+      if (answers[currentStep] === null) return;
+
+      // przejście do kolejnego kroku
+      currentStep++;
+      if (currentStep < totalSteps) {
+        renderQuestion(currentStep);
+      } else {
+        // zakończ quiz, policz wynik
+        showResult();
+      }
+    });
+
+    backBtn.addEventListener('click', () => {
+      if (currentStep > 0) {
+        currentStep--;
+        renderQuestion(currentStep);
+      }
+    });
+
+    againBtn.addEventListener('click', () => {
+      // reset
+      currentStep = 0;
+      answers.fill(null);
+      // reset UI
+      questions.forEach((_, idx) => {
+        const container = optsEls[idx];
+        Array.from(container.children).forEach(c => c.classList.remove('selected'));
+      });
+      resultCard.style.display = 'none';
+      // pokaz pierwszy krok
+      renderQuestion(0);
+    });
+
+    function accumulateScores() {
+      const totals = { zniżki: 0, spokój: 0, rozwój: 0, nowosci: 0 };
+      questions.forEach((q, idx) => {
+        const ans = answers[idx];
+        if (ans && ans.scores) {
+          for (const key of Object.keys(ans.scores)) {
+            totals[key] = (totals[key] || 0) + ans.scores[key];
+          }
+        }
+      });
+      return totals;
+    }
+
+    function showResult() {
+      // policz wyniki
+      const totals = accumulateScores();
+      // znajdź największy
+      let bestKey = 'zniżki';
+      let bestVal = totals.zniżki;
+      for (const k of ['spokój', 'rozwój', 'nowosci']) {
+        if ((totals[k] || 0) > bestVal) {
+          bestVal = totals[k];
+          bestKey = k;
+        }
+      }
+
+      // dopasuj do korzyści
+      const bestBenefit = benefits.find(b => b.id === bestKey) || benefits[0];
+      // wyświetl
+      resultEmoji.textContent = bestBenefit.emoji;
+      resultTitle.textContent = bestBenefit.title;
+      resultDesc.textContent = bestBenefit.desc;
+      // proste tło/kolor może być dodane w przyszłości
+      resultCard.style.display = 'block';
+      // wyłącz interakcję z quizem
+      document.querySelector('.card').style.pointerEvents = 'none';
+      // odśwież stan przycisków
+      nextBtn.disabled = true;
+      backBtn.disabled = true;
+    }
+
+    // Inicjalizacja interfejsu
+    // Ustawienia początkowe dla każdego kroku
+    renderQuestion(0);
+
+    // Krótkie odwołanie do pierwszego wyboru (jeśli wolisz od razu mieć domyślne)
+    // Możesz odkomentować poniższy blok, aby automatycznie zaznaczyć pierwszą opcję na każdym etapie
+    // // automatyczne zaznaczenie pierwszej opcji po załadowaniu
+    // questions.forEach((q, idx) => {
+    //   const opt = q.options[0];
+    //   answers[idx] = opt;
+    //   const container = optsEls[idx];
+    //   const first = container.querySelector('.option');
+    //   if (first) first.classList.add('selected');
+    // });
+  </script>
+</body>
+</html>
