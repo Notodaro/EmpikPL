@@ -3,135 +3,140 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Sprawdź, którą korzyścią Empik Premium jesteś!</title>
+  <title>Czas na Quiz! - Empik Premium</title>
   <style>
     :root {
-      --bg: #000000;
-      --card-yellow: #DCA520;
-      --card-white: #FFFFFF;
-      --text-dark: #000000;
-      --text-light: #FFFFFF;
-      --selected-green: #2ecc71;
+      --purple-bg: #8c7ae6; /* Fiolet z grafiki */
+      --grid-color: rgba(255, 255, 255, 0.15);
+      --window-header: #fbc531; /* Żółty z okienka */
+      --window-body: #ffffff;
+      --btn-yellow: #fceea7; /* Pastelowy żółty przycisków */
+      --selected-green: #2ecc71; /* Neonowa zieleń po zaznaczeniu */
+      --text-dark: #2f3640;
     }
-    
-    * { box-sizing: border-box; }
-    
+
+    * { 
+      box-sizing: border-box; 
+      font-family: 'Montserrat', sans-serif, Arial;
+    }
+
     body {
       margin: 0;
-      font-family: 'Montserrat', sans-serif, Arial;
-      background: var(--bg);
-      color: var(--text-dark);
+      background-color: var(--purple-bg);
+      /* Generator idealnej kratki z tła grafiki */
+      background-image: 
+        linear-gradient(var(--grid-color) 2px, transparent 2px),
+        linear-gradient(90deg, var(--grid-color) 2px, transparent 2px);
+      background-size: 40px 40px;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
       padding: 20px;
+      color: var(--text-dark);
     }
 
     .wrap {
-      max-width: 700px;
+      max-width: 480px;
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 20px;
-    }
-
-    /* Stały, górny nagłówek */
-    .header-box {
-      text-align: center;
-      padding: 10px;
-    }
-
-    .header-box h1 {
-      color: var(--text-light);
-      font-size: 1.8rem;
-      margin: 0 0 10px;
-      font-weight: 700;
-    }
-
-    .header-box p.lead {
-      color: var(--text-light);
-      font-size: 0.95rem;
-      font-style: italic;
-      margin: 0;
-      opacity: 0.9;
-    }
-
-    /* Główny kontener na pytania i akcje */
-    .quiz-container {
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-    }
-
-    /* Prostokąt pytania */
-    .card {
-      background: var(--card-yellow);
-      border-radius: 12px;
-      padding: 25px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
-    }
-
-    .question {
-      font-weight: 700;
-      font-size: 1.2rem;
-      margin-bottom: 20px;
-      line-height: 1.4;
-    }
-
-    /* Układ odpowiedzi obok siebie lub pod spodem */
-    .options {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    @media (min-width: 550px) {
-      .options { 
-        grid-template-columns: 1fr 1fr; 
-      }
-    }
-
-    .option {
-      background: #ffffff;
-      border: 2px solid #e5e7eb;
-      border-radius: 10px;
-      padding: 16px;
-      text-align: left;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: flex;
       align-items: center;
+      gap: 25px;
     }
 
-    .option:hover { 
-      background: #f3f4f6; 
-      border-color: #9ca3af;
+    /* Wielki, trójwymiarowy nagłówek "QUIZ TIME" w wersji PL */
+    .quiz-time-header {
+      text-align: center;
+      position: relative;
     }
 
-    /* Zmiana koloru na soczystą zieleń po zaznaczeniu */
-    .option.selected {
-      background: var(--selected-green);
-      border-color: #16a085;
-      color: white;
+    .quiz-time-header h1 {
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-transform: uppercase;
+      margin: 0;
+      letter-spacing: -1px;
+      /* Efekt cienia jak na grafice */
+      text-shadow: 
+        3px 3px 0px #2f3640,
+        -1px -1px 0px #2f3640,  
+         1px -1px 0px #2f3640,
+        -1px  1px 0px #2f3640,
+         1px  1px 0px #2f3640;
     }
 
-    .actions {
+    /* Podkręcenie pierwszego słowa na żółto */
+    .quiz-time-header h1 span {
+      color: #fbc531;
+    }
+
+    .quiz-time-header p.lead {
+      color: #ffffff;
+      font-size: 1rem;
+      font-style: italic;
+      margin: 10px 0 0 0;
+      font-weight: 500;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    }
+
+    /* Okienko systemowe w stylu retro desktop */
+    .window-card {
+      background: var(--window-body);
+      border: 3px solid #2f3640;
+      border-radius: 20px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Pasek górny okienka */
+    .window-top {
+      background: var(--window-header);
+      border-bottom: 3px solid #2f3640;
+      padding: 12px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
     }
 
-    .btn {
-      background: #000000;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 14px 24px;
-      font-size: 1rem;
-      font-weight: 600;
+    .window-circles {
+      width: 16px;
+      height: 16px;
+      background: #2f3640;
+      border-radius: 50%;
+      position: relative;
+    }
+    
+    .window-circles::before {
+      content: '';
+      position: absolute;
+      left: 24px;
+      width: 16px;
+      height: 16px;
+      background: #2f3640;
+      border-radius: 50%;
+    }
+
+    .window-close {
+      font-size: 20px;
+      font-weight: bold;
+      color: #2f3640;
       cursor: pointer;
-      transition
+    }
+
+    /* Wnętrze okienka z pytaniem */
+    .window-content {
+      padding: 35px 25px;
+      text-align: center;
+      min-height: 180px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .question-text {
+      font-size: 1.3rem;
+      font-weight: 700;
+      line-height: 1.
